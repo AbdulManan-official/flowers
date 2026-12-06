@@ -102,7 +102,7 @@
 // ============================================================================
 const TAU = Math.PI * 2;
 const cv = document.getElementById('gl');
-const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+const gl = cv.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
 
 let _s = 20261110;
 function seedRng(s = 20261110) { _s = s >>> 0; }
