@@ -198,18 +198,6 @@
       life: 1.0
     });
   });
-    if (e.target.closest('#ui')) return;
-    for (let i = 0; i < 6; i++) {
-      hearts.push({
-        x: e.clientX + (Math.random() - 0.5) * 30,
-        y: e.clientY + (Math.random() - 0.5) * 20,
-        vx: (Math.random() - 0.5) * 0.8,
-        vy: -(Math.random() * 1.2 + 0.6),
-        s: Math.random() * 0.7 + 0.7,
-        life: 1.0
-      });
-    }
-  });
   const quotes = {
     'Lily': 'Pure, rare & unforgettable',
     'Rose': 'Always yours',
