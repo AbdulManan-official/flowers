@@ -89,6 +89,10 @@
 <body>
 <div id="badge">Lily &middot; Point-Lines</div>
 <canvas id="sky" style="z-index:0;pointer-events:none;filter:none;"></canvas>
+<div id="romantic-header" style="position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;">
+  <div style="font-family:Georgia,serif;font-style:italic;font-size:17px;color:rgba(255,232,245,0.92);text-shadow:0 2px 14px rgba(244,114,182,0.45);letter-spacing:0.03em;">For someone who makes every evening brighter ✨</div>
+  <div id="flower-quote" style="margin-top:4px;font-size:12px;color:rgba(210,225,255,0.72);letter-spacing:0.08em;text-transform:uppercase;">Pure, rare &amp; unforgettable</div>
+</div>
 <canvas id="gl" style="z-index:1;"></canvas>
 <script>
 (() => {
@@ -153,8 +157,55 @@
       ctx.fillStyle = `rgba(255, 210, 235, ${a.toFixed(2)})`;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
     }
+    // Click-spawned glowing hearts
+    for (let i = hearts.length - 1; i >= 0; i--) {
+      const ht = hearts[i];
+      ht.x += ht.vx;
+      ht.y += ht.vy;
+      ht.life -= 0.014;
+      if (ht.life <= 0) { hearts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(ht.x, ht.y);
+      ctx.scale(ht.s, ht.s);
+      ctx.fillStyle = `rgba(255, 165, 210, ${(ht.life * 0.85).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.bezierCurveTo(-6, -2, -10, 4, 0, 12);
+      ctx.bezierCurveTo(10, 4, 6, -2, 0, 4);
+      ctx.fill();
+      ctx.restore();
+    }
     requestAnimationFrame(draw);
   }
+  const hearts = [];
+  window.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#ui')) return;
+    for (let i = 0; i < 6; i++) {
+      hearts.push({
+        x: e.clientX + (Math.random() - 0.5) * 30,
+        y: e.clientY + (Math.random() - 0.5) * 20,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: -(Math.random() * 1.2 + 0.6),
+        s: Math.random() * 0.7 + 0.7,
+        life: 1.0
+      });
+    }
+  });
+  const quotes = {
+    'Lily': 'Pure, rare & unforgettable',
+    'Rose': 'Always yours',
+    'Spider Lily': 'A quiet kind of magic',
+    'Sunflower': "You're my sunshine",
+    'Lavender': 'Peaceful as the night',
+    'Hydrangea': 'Softness in every bloom',
+    'Mixed Bouquet': 'Every flower reminds me of you'
+  };
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill');
+    if (btn && quotes[btn.textContent.trim()]) {
+      document.getElementById('flower-quote').textContent = quotes[btn.textContent.trim()];
+    }
+  });
   requestAnimationFrame(draw);
 })();
 </script>
