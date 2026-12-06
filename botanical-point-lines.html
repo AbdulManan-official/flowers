@@ -88,7 +88,67 @@
 </head>
 <body>
 <div id="badge">Lily &middot; Point-Lines</div>
-<canvas id="gl"></canvas>
+<canvas id="sky" style="z-index:0;pointer-events:none;filter:none;"></canvas>
+<canvas id="gl" style="z-index:1;"></canvas>
+<script>
+(() => {
+  const sc = document.getElementById('sky');
+  const ctx = sc.getContext('2d');
+  let w, h, stars = [], flies = [];
+  function resize() {
+    w = sc.width = window.innerWidth;
+    h = sc.height = window.innerHeight;
+    stars = Array.from({ length: 90 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h * 0.78,
+      r: Math.random() * 1.4 + 0.4,
+      p: Math.random() * Math.PI * 2,
+      s: Math.random() * 1.5 + 0.8
+    }));
+    flies = Array.from({ length: 28 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -(Math.random() * 0.35 + 0.15),
+      r: Math.random() * 2.2 + 1.2,
+      p: Math.random() * Math.PI * 2
+    }));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  function draw(now) {
+    const t = now * 0.001;
+    ctx.clearRect(0, 0, w, h);
+    // Soft glowing moon (top-right)
+    const mx = w * 0.82, my = h * 0.18, mr = Math.min(w, h) * 0.045;
+    const mg = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 4.5);
+    mg.addColorStop(0, 'rgba(255, 235, 248, 0.38)');
+    mg.addColorStop(0.35, 'rgba(244, 170, 215, 0.14)');
+    mg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(mx, my, mr * 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 245, 250, 0.92)';
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    // Twinkling stars
+    for (const st of stars) {
+      const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * st.s + st.p));
+      ctx.fillStyle = `rgba(255, 232, 248, ${a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+    }
+    // Floating fireflies / stardust
+    for (const f of flies) {
+      f.x += f.vx + Math.sin(t + f.p) * 0.15;
+      f.y += f.vy;
+      if (f.y < -10) { f.y = h + 10; f.x = Math.random() * w; }
+      const a = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + f.p));
+      ctx.fillStyle = `rgba(255, 210, 235, ${a.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
 <nav id="ui" aria-label="Flower selector">
   <button class="pill active" data-flower="lily">Lily</button>
   <button class="pill" data-flower="rose">Rose</button>
