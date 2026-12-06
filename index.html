@@ -9,7 +9,7 @@
   html, body {
     margin: 0;
     height: 100%;
-    background: #000;
+    background: radial-gradient(circle at 50% 38%, #2a183b 0%, #160f29 52%, #0a0714 100%);
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     user-select: none;
@@ -1406,7 +1406,7 @@ function frameLoop(now) {
   const baseF = Math.min(meta.camW / meta.spanY, (meta.camW * asp) / meta.spanX);
 
   gl.depthMask(true);
-  gl.clearColor(0, 0, 0, 1);
+  gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
